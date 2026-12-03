@@ -109,11 +109,27 @@
   #dateDlg .dlg-foot button { min-width: 120px; }
   button.date-ok { background: #0b63c5; border-color: #0b63c5; color: #fff; font-weight: 700; }
   .quit-title { font-size: 1.4rem; font-weight: 700; margin: 0 0 8px; }
+  /* 売掛台帳 */
+  .period { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 0; }
+  .tabs button { border-radius: 0; border-width: 1px; padding: 8px 18px; margin-left: -1px; }
+  .tabs button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .tabs button:last-child { border-radius: 0 8px 8px 0; }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; position: relative; }
+  .ledger-bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .ledger { width: 100%; max-width: 1100px; margin: 0 auto; border-collapse: collapse; background: #fff; color: #000; font-size: .9rem; }
+  .ledger th { position: sticky; top: 0; background: #ddebf7; color: #0070c0; padding: 6px 4px; border: 1px solid #7f9db9; font-size: .82rem; white-space: nowrap; }
+  .ledger td { border: 1px solid #7f9db9; padding: 5px 6px; }
+  .ledger td.n { text-align: right; white-space: nowrap; } .ledger td.c { text-align: center; white-space: nowrap; }
+  .ledger td.mishu { color: #b42318; font-weight: 700; }
+  .ledger td.name { min-width: 11em; }
+  .ledger tr.total td { background: #d9d9d9; font-weight: 700; border-top: 2px solid #0070c0; }
+  .ledger-empty { text-align: center; padding: 24px; }
 </style>
 </head>
 <body>
 <header><div class="in">
-  <h1>作業日報 <small>Ver 11/21-j</small></h1>
+  <h1>作業日報 <small>Ver 12/04-a</small></h1>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
     <button class="icon-btn" id="openSettings" aria-label="設定">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -140,6 +156,19 @@
   <div class="view-body" id="viewBody"></div>
 </div>
 
+<div id="ledgerScreen" class="view-screen hidden">
+  <div class="view-head">
+    <h2 id="ledgerTitle">売掛台帳</h2>
+    <button id="ledgerClose" class="primary">閉じる</button>
+  </div>
+  <div class="ledger-bar">
+    <div class="tabs" id="ledgerKind"><button data-v="seisou" class="on">清掃</button><button data-v="tenken">点検</button></div>
+    <div class="tabs" id="ledgerFilter"><button data-v="all" class="on">すべて</button><button data-v="mishu">未収のみ</button><button data-v="nyukin">入金のみ</button></div>
+    <span class="muted" id="ledgerCount"></span>
+  </div>
+  <div class="view-body" id="ledgerBody"></div>
+</div>
+
 <main>
   <section class="card">
     <h2>1. 日報作成</h2>
@@ -157,6 +186,19 @@
       <button id="clearBtn" class="quit" disabled>データクリア</button>
     </div>
     <p class="muted" id="status" style="margin:8px 0 0"></p>
+  </section>
+  <section class="card">
+    <h2>3. 売掛台帳</h2>
+    <div class="period">
+      <input type="date" id="ledgerFrom" aria-label="開始日" readonly>
+      <span>～</span>
+      <input type="date" id="ledgerTo" aria-label="終了日" readonly>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="ledgerBtn" class="primary">売掛台帳作成</button>
+      <button id="ledgerView" disabled>台帳を表示</button>
+    </div>
+    <p class="muted" id="ledgerStatus" style="margin:8px 0 0"></p>
   </section>
 </main>
 
@@ -202,8 +244,8 @@
   </div>
 </dialog>
 
-<dialog id="dateDlg" aria-label="作業日を選ぶ">
-  <div class="dlg-head"><h2>作業日を選ぶ</h2></div>
+<dialog id="dateDlg" aria-label="日付を選ぶ">
+  <div class="dlg-head"><h2 id="calHead">作業日を選ぶ</h2></div>
   <div class="dlg-body">
     <div class="cal-head"><button id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button id="calNext" aria-label="次の月">›</button></div>
     <div class="cal" id="calGrid"></div>
@@ -264,6 +306,8 @@ function updateUI() {
   $("#viewBtn").disabled = busy || !report;
   $("#mailBtn").disabled = busy || !report;
   $("#clearBtn").disabled = busy || !report;
+  $("#ledgerBtn").disabled = busy || !c.token;
+  $("#ledgerView").disabled = busy || !ledger;
 }
 function renderMail() {
   $("#mailList").innerHTML = "";
@@ -407,7 +451,7 @@ async function stopRun(branch) {
   })();
 }
 // 一時ブランチに依頼を置いて処理を起動し、結果を受け取って、送信データと処理記録を消す
-async function runJob(request, stageText) {
+async function runJob(request, stageText, limitSec = 300) {
   const n = new Date(), p2 = (x) => String(x).padStart(2, "0");
   const jobId = `${n.getFullYear()}${p2(n.getMonth() + 1)}${p2(n.getDate())}${p2(n.getHours())}${p2(n.getMinutes())}${p2(n.getSeconds())}-` + Math.random().toString(36).slice(2, 6).padEnd(4, "0");
   const branch = `job/${jobId}`;
@@ -429,8 +473,8 @@ async function runJob(request, stageText) {
       await sleep(3000);
       if (cancelJob) throw CANCELLED;
       const sec = (Date.now() - r0) / 1000;
-      if (sec > 300) throw new Error("時間切れ（5分）");
-      prog.set(15 + 70 * (1 - Math.exp(-sec / 20)), stageText);
+      if (sec > limitSec) throw new Error(`時間切れ（${Math.round(limitSec / 60)}分）`);
+      prog.set(15 + 70 * (1 - Math.exp(-sec / (limitSec > 300 ? 60 : 20))), stageText);
       const rs = await gh(`/actions/workflows/${WORKFLOW}/runs?branch=${encodeURIComponent(branch)}&per_page=5`);
       run = rs.workflow_runs[0];
       if (!run) continue;
@@ -672,11 +716,66 @@ function resetReport() {
 }
 $("#clearBtn").onclick = async () => { if (await ask("日報のデータを削除しますか？", "データ削除")) resetReport(); };
 
+// ── 売掛台帳：期間中に作業完了した作業の一覧に、COCONA の請求額・入金額を付けて表示する（読み取りのみ・この画面の中だけで持つ） ──
+let ledger = null;
+const ledgerView = { kind: "seisou", filter: "all" };
+const LEDGER_COLS = [["date", "作業日", "c"], ["work_no", "作業No", "c"], ["kind", "種別", "c"], ["name", "得意先", ""], ["tantou", "担当", "c"],
+  ["seikyu", "請求額", "n"], ["nyukin", "入金額", "n"], ["nyukin_date", "入金日", "c"], ["mishu", "未収額", "n"]];
+const slash = (d) => (d || "").replace(/-/g, "/");
+function ledgerLabel() {
+  return `売掛台帳 ${slash(ledger.start)}～${slash(ledger.end)}（清掃 ${ledger.seisou.length}件・点検 ${ledger.tenken.length}件）`;
+}
+function renderLedger() {
+  document.querySelectorAll("#ledgerKind button").forEach((b) => b.classList.toggle("on", b.dataset.v === ledgerView.kind));
+  document.querySelectorAll("#ledgerFilter button").forEach((b) => b.classList.toggle("on", b.dataset.v === ledgerView.filter));
+  const rows = ledger[ledgerView.kind].filter((r) => ledgerView.filter === "all" || (ledgerView.filter === "mishu" ? r.mishu > 0 : r.nyukin > 0));
+  $("#ledgerCount").textContent = `${rows.length}件`;
+  const body = $("#ledgerBody");
+  if (!ledger.invoices_ok) body.replaceChildren(el("p", "warn", "COCONA の入金管理を開けなかったため、請求額・入金額は空欄です（アカウントの権限を確認してください）"));
+  else body.replaceChildren();
+  if (!rows.length) { body.appendChild(el("p", "ledger-empty", "該当する作業はありません")); return; }
+  const t = el("table", "ledger"), hr = t.insertRow();
+  LEDGER_COLS.forEach((c) => hr.appendChild(el("th", "", c[1])));
+  rows.forEach((r) => {
+    const tr = t.insertRow();
+    LEDGER_COLS.forEach(([k, , f]) => {
+      const v = r[k], td = tr.insertCell();
+      td.className = f + (k === "mishu" && v > 0 ? " mishu" : "") + (k === "name" ? " name" : "");
+      td.textContent = f === "n" ? (v === "" || v === undefined ? "" : Number(v).toLocaleString("ja-JP")) : k === "date" ? slash(v) : (v ?? "");
+    });
+  });
+  const tot = t.insertRow(); tot.className = "total";
+  const lab = tot.insertCell(); lab.colSpan = 5; lab.textContent = `合　計（${rows.length}件）`;
+  ["seikyu", "nyukin", "", "mishu"].forEach((k) => { const c = tot.insertCell(); c.className = "n"; if (k) c.textContent = rows.reduce((s, r) => s + (Number(r[k]) || 0), 0).toLocaleString("ja-JP"); });
+  body.appendChild(t);
+}
+function openLedger() {
+  $("#ledgerTitle").textContent = `売掛台帳 ${slash(ledger.start)}～${slash(ledger.end)}`;
+  renderLedger(); $("#ledgerScreen").classList.remove("hidden"); $("#ledgerBody").scrollTop = 0;
+}
+document.querySelectorAll("#ledgerKind button").forEach((b) => b.onclick = () => { ledgerView.kind = b.dataset.v; renderLedger(); $("#ledgerBody").scrollTop = 0; });
+document.querySelectorAll("#ledgerFilter button").forEach((b) => b.onclick = () => { ledgerView.filter = b.dataset.v; renderLedger(); $("#ledgerBody").scrollTop = 0; });
+$("#ledgerClose").onclick = () => $("#ledgerScreen").classList.add("hidden");
+$("#ledgerView").onclick = openLedger;
+$("#ledgerBtn").onclick = () => {
+  let a = $("#ledgerFrom").value, b = $("#ledgerTo").value;
+  if (!a || !b) return note("期間を選んでください");
+  if (a > b) [a, b] = [b, a];
+  act("売掛台帳作成", async () => {
+    const r = await runJob({ mode: "ledger", start: a, end: b }, `${slash(a)}～${slash(b)} の売掛台帳作成中`, 900);
+    if (r.res.error) throw new Error(r.res.error);
+    ledger = r.data; ledgerView.kind = "seisou"; ledgerView.filter = "all";
+    $("#ledgerStatus").textContent = ledgerLabel();
+    return { msg: `作成しました：${ledgerLabel()}`, next: "台帳を表示", after: openLedger };
+  }, true);
+};
+
 // ── 終了：Chrome 内の日報データと送信データ・処理記録を全削除（他端末の処理中ジョブは残す）。トークン・送信先は残す ──
 $("#quitApp").onclick = async () => {
   if (busy) return;
   report = null; saveDraft(); edit = null; viewDirty = false;
   $("#viewBody").replaceChildren(); $("#viewScreen").classList.add("hidden");
+  ledger = null; $("#ledgerBody").replaceChildren(); $("#ledgerScreen").classList.add("hidden"); $("#ledgerStatus").textContent = "";
   const b = $("#quitApp"); b.disabled = true; b.textContent = "削除中…";
   let msg = "";
   try {
@@ -718,14 +817,19 @@ function moveCal(n) { const d = new Date(cal.y, cal.m + n, 1); cal.y = d.getFull
 $("#calPrev").onclick = () => moveCal(-1);
 $("#calNext").onclick = () => moveCal(1);
 $("#calCancel").onclick = () => $("#dateDlg").close();
-$("#calOk").onclick = () => { if (cal.sel) $("#workDate").value = cal.sel; $("#dateDlg").close(); };
-$("#workDate").addEventListener("mousedown", (e) => e.preventDefault());
-$("#workDate").onclick = (e) => {
-  e.preventDefault();
-  cal.sel = $("#workDate").value || today;
-  const [y, m] = cal.sel.split("-").map(Number); cal.y = y; cal.m = m - 1;
-  renderCal(); $("#dateDlg").showModal();
-};
+let calTarget = "#workDate";
+$("#calOk").onclick = () => { if (cal.sel) $(calTarget).value = cal.sel; $("#dateDlg").close(); };
+[["#workDate", "作業日を選ぶ"], ["#ledgerFrom", "開始日を選ぶ"], ["#ledgerTo", "終了日を選ぶ"]].forEach(([q, head]) => {
+  $(q).addEventListener("mousedown", (e) => e.preventDefault());
+  $(q).onclick = (e) => {
+    e.preventDefault(); calTarget = q; $("#calHead").textContent = head;
+    cal.sel = $(q).value || today;
+    const [y, m] = cal.sel.split("-").map(Number); cal.y = y; cal.m = m - 1;
+    renderCal(); $("#dateDlg").showModal();
+  };
+});
+$("#ledgerFrom").value = today.slice(0, 8) + "01"; // 開始は今月1日、終了は今日
+$("#ledgerTo").value = today;
 try { report = JSON.parse(store.get(DRAFT) || "null"); } catch {}
 if (report) { $("#workDate").value = report.data.date; $("#status").textContent = reportLabel(); }
 updateUI();
