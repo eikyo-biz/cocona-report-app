@@ -86,8 +86,12 @@
   .view-head h2 { font-size: 1.05rem; margin: 0; }
   .view-body { flex: 1; overflow: auto; padding: 12px; }
   /* 表の一覧は上の余白を0にして、見出し行より上に表の行が見えないようにする（余白は表の上に付ける） */
-  #ledgerBody { padding-top: 0; }
+  #ledgerBody { padding-top: 0; scrollbar-gutter: stable both-edges; } /* スクロールバーの分で表が左にずれないようにする */
+  #viewBody { scrollbar-gutter: stable both-edges; }
   #ledgerBody > :first-child { margin-top: 12px; }
+  /* 見出し（表題・ボタン）とタブの行は、トップページと同じく下の本体（表・日報）の幅の中に収める */
+  #ledgerScreen .view-head, #ledgerScreen .ledger-bar { padding-left: max(12px, calc((100% - 1100px) / 2)); padding-right: max(12px, calc((100% - 1100px) / 2)); }
+  #viewScreen .view-head { padding-left: max(12px, calc((100% - 1232px) / 2)); padding-right: max(12px, calc((100% - 1232px) / 2)); }
   .paper { width: 1232px; margin: 0 auto 16px; padding: 16px; background: #fff; color: #000; color-scheme: light; border: 1px solid var(--line); }
   .paper h3 { margin: 0; text-align: center; color: #0070c0; font-size: 1.4rem; letter-spacing: .1em; }
   .paper .meta { display: flex; justify-content: space-between; gap: 16px; margin: 6px 0 10px; font-size: .9rem; }
@@ -140,7 +144,7 @@
 </head>
 <body>
 <header><div class="in">
-  <h1>作業日報 <small>Ver 12/06-i</small></h1>
+  <h1>作業日報 <small>Ver 12/06-j</small></h1>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
     <button class="icon-btn" id="openSettings" aria-label="設定">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
