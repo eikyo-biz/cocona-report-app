@@ -130,12 +130,12 @@
   .tabs button:last-child { border-radius: 0 8px 8px 0; }
   .tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; position: relative; }
   .ledger-bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
-  .ledger { width: 100%; max-width: 1100px; margin: 0 auto; border-collapse: collapse; background: #fff; color: #000; font-size: .9rem; }
+  .ledger { width: 100%; max-width: 1100px; min-width: 66em; margin: 0 auto; border-collapse: collapse; table-layout: fixed; background: #fff; color: #000; font-size: .9rem; }
   .ledger th { position: sticky; top: 0; background: #ddebf7; color: #0070c0; padding: 6px 4px; border: 1px solid #7f9db9; font-size: .82rem; white-space: nowrap; }
   .ledger td { border: 1px solid #7f9db9; padding: 5px 6px; }
   .ledger td.n { text-align: right; white-space: nowrap; } .ledger td.c { text-align: center; white-space: nowrap; }
   .ledger td.mishu { color: #b42318; font-weight: 700; }
-  .ledger td.name { min-width: 11em; }
+  .ledger td.name { overflow-wrap: anywhere; }
   .ledger tr.total td { background: #d9d9d9; font-weight: 700; border-top: 2px solid #0070c0; }
   .ledger-empty { text-align: center; padding: 24px; }
   /* 画面幅が狭いときは左右の余白を小さくする */
@@ -144,7 +144,7 @@
 </head>
 <body>
 <header><div class="in">
-  <h1>作業日報 <small>Ver 12/06-j</small></h1>
+  <h1>作業日報 <small>Ver 12/07-a</small></h1>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
     <button class="icon-btn" id="openSettings" aria-label="設定">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -673,8 +673,10 @@ $("#clearBtn").onclick = async () => { if (await ask("日報のデータを削�
 // ── 売掛台帳：期間中に作業完了した作業の一覧に、COCONA の請求額・入金額を付けて表示する（読み取りのみ・この画面の中だけで持つ） ──
 let ledger = null;
 const ledgerView = { kind: "seisou", filter: "all" };
-const LEDGER_COLS = [["date", "作業日", "c"], ["work_no", "作業No", "c"], ["kind", "種別", "c"], ["name", "得意先", ""], ["tantou", "担当", "c"],
-  ["seikyu", "請求額", "n"], ["nyukin", "入金額", "n"], ["nyukin_date", "入金日", "c"], ["mishu", "未収額", "n"]];
+// [キー, 見出し, 書式, 列幅]（列幅を決めておき、タブを切り替えても列の幅が変わらないようにする。得意先は残りの幅）
+const LEDGER_COLS = [["date", "作業日", "c", "7.5em"], ["work_no", "作業No", "c", "7.5em"], ["kind", "種別", "c", "4.5em"], ["name", "得意先", "", ""],
+  ["tantou", "担当", "c", "5.5em"], ["seikyu", "請求額", "n", "7em"], ["nyukin", "入金額", "n", "7em"], ["nyukin_date", "入金日", "c", "7.5em"],
+  ["mishu", "未収額", "n", "7em"]];
 const slash = (d) => (d || "").replace(/-/g, "/");
 function ledgerLabel() {
   return `売掛台帳 ${slash(ledger.start)}～${slash(ledger.end)}（清掃 ${ledger.seisou.length}件・点検 ${ledger.tenken.length}件）`;
@@ -688,7 +690,10 @@ function renderLedger() {
   if (!ledger.invoices_ok) body.replaceChildren(el("p", "warn", "COCONA の入金管理を開けなかったため、請求額・入金額は空欄です（アカウントの権限を確認してください）"));
   else body.replaceChildren();
   if (!rows.length) { body.appendChild(el("p", "ledger-empty", "該当する作業はありません")); return; }
-  const t = el("table", "ledger"), hr = t.insertRow();
+  const t = el("table", "ledger"), cg = el("colgroup");
+  LEDGER_COLS.forEach((c) => { const col = el("col"); if (c[3]) col.style.width = c[3]; cg.appendChild(col); });
+  t.appendChild(cg);
+  const hr = t.insertRow();
   LEDGER_COLS.forEach((c) => hr.appendChild(el("th", "", c[1])));
   rows.forEach((r) => {
     const tr = t.insertRow();
