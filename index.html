@@ -80,20 +80,13 @@
   .paper .meta { display: flex; justify-content: space-between; gap: 16px; margin: 6px 0 10px; font-size: .9rem; }
   .paper table { border-collapse: collapse; width: 100%; table-layout: fixed; border: 2px solid #0070c0; }
   .paper th { background: #ddebf7; color: #0070c0; font-size: .78rem; padding: 4px 2px; border: 1px solid #7f9db9; line-height: 1.25; }
-  .paper td { border: 1px solid #7f9db9; padding: 0; font-size: .85rem; vertical-align: middle; }
-  .paper td input, .paper td textarea { width: 100%; border: 0; background: transparent; color: #000; font: inherit; padding: 5px 3px; display: block; resize: none; }
-  .paper td select { width: 100%; border: 0; background: transparent; color: #000; font: inherit; padding: 5px 0; text-align: center; }
+  .paper td { border: 1px solid #7f9db9; padding: 5px 3px; font-size: .85rem; vertical-align: middle; white-space: pre-wrap; overflow-wrap: anywhere; }
   .paper .zero { margin: 0; font-size: 1rem; }
-  .paper td input:focus, .paper td textarea:focus { outline: 2px solid #0b63c5; outline-offset: -2px; background: #fffbe6; }
-  .paper td.n input { text-align: right; }
-  .paper td.c input { text-align: center; }
-  .paper td.b input { font-weight: 700; }
-  .paper td.no { text-align: center; }
+  .paper td.n { text-align: right; }
+  .paper td.c { text-align: center; }
+  .paper td.b { font-weight: 700; }
   .paper tr.sub td { background: #f2f2f2; font-weight: 700; padding: 5px 3px; text-align: right; }
   .paper tr.total td { background: #d9d9d9; font-weight: 700; padding: 6px 3px; text-align: right; font-size: .95rem; border-top: 2px solid #0070c0; }
-  .paper .del { padding: 2px 8px; border-width: 1px; font-size: .85rem; background: #fff; color: #000; border-color: #8f99a5; }
-  .paper .foot { display: flex; justify-content: flex-end; align-items: center; margin-top: 8px; font-size: .8rem; }
-  .paper .add { padding: 6px 12px; font-size: .9rem; border-width: 1px; background: #fff; color: #0b63c5; border-color: #0b63c5; }
   .quit-screen { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; text-align: center; padding: 24px; }
   /* 日付選択ダイアログ（端末標準のカレンダーはボタンが小さいので独自に作る） */
   #dateDlg { width: min(400px, calc(100vw - 32px)); }
@@ -129,7 +122,7 @@
 </head>
 <body>
 <header><div class="in">
-  <h1>作業日報 <small>Ver 12/04-c</small></h1>
+  <h1>作業日報 <small>Ver 12/06-a</small></h1>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
     <button class="icon-btn" id="openSettings" aria-label="設定">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -149,8 +142,7 @@
   <div class="view-head">
     <h2 id="viewTitle">作業日報</h2>
     <div class="row" style="flex-wrap:nowrap;gap:8px">
-      <button id="viewCancel">キャンセル</button>
-      <button id="viewSave" class="primary">保存</button>
+      <button id="viewClose" class="primary">閉じる</button>
     </div>
   </div>
   <div class="view-body" id="viewBody"></div>
@@ -257,7 +249,7 @@
 </dialog>
 <dialog id="askDlg">
   <div class="dlg-body"><p id="askMsg" style="margin:0;white-space:pre-wrap"></p></div>
-  <div class="dlg-foot"><button id="askNo">キャンセル</button><button id="askMid" class="hidden">反映しないで保存</button><button id="askYes" class="primary">OK</button></div>
+  <div class="dlg-foot"><button id="askNo">キャンセル</button><button id="askYes" class="primary">OK</button></div>
 </dialog>
 
 <dialog id="progDlg">
@@ -278,11 +270,10 @@ const WORKFLOW = "nippo.yml";
 const DEFAULT_REPO = "eikyo-biz/cocona-report";
 const $ = (s) => document.querySelector(s);
 // 確認・お知らせはアプリ内の画面で出す（アプリ内ブラウザ等では confirm が出ずに自動でキャンセルになるため）
-function ask(msg, yes = "OK", one = false, mid = "") {
+function ask(msg, yes = "OK", one = false) {
   return new Promise((resolve) => {
     const d = $("#askDlg"), done = (v) => { d.close(); resolve(v); };
     $("#askMsg").textContent = msg; $("#askYes").textContent = yes; $("#askNo").classList.toggle("hidden", one);
-    $("#askMid").textContent = mid; $("#askMid").classList.toggle("hidden", !mid); $("#askMid").onclick = () => done("mid");
     $("#askYes").onclick = () => done(true); $("#askNo").onclick = () => done(false);
     d.oncancel = (e) => { e.preventDefault(); done(false); };
     d.showModal();
@@ -511,7 +502,7 @@ async function runJob(request, stageText, limitSec = 300) {
 
 // ── 取得・表示・メール送信 ──
 const DRAFT = "nippo_draft";
-let report = null, busy = false; // report = {data, edited} 編集内容はこのタブレットにだけ保存し、終了で消す
+let report = null, busy = false; // report = {data} 作成した日報はこのタブレットにだけ保存し、終了で消す
 function saveDraft() { if (report) store.set(DRAFT, JSON.stringify(report)); else store.del(DRAFT); }
 function reportLabel() {
   const d = report.data, y = d.date.replace(/-/g, "");
@@ -528,20 +519,18 @@ async function act(title, fn, stoppable = false) {
 $("#fetchBtn").onclick = async () => {
   const d = $("#workDate").value;
   if (!d) return note("作業日を選んでください");
-  if (report?.edited && !(await ask("編集した日報は破棄されます。作成し直しますか？"))) return;
   act("日報作成", async () => {
     const r = await runJob({ mode: "fetch", date: d }, `${d.replace(/-/g, "/")} の日報作成中`);
     if (r.res.error) throw new Error(r.res.error);
-    report = { data: r.data, edited: false }; saveDraft();
+    report = { data: r.data }; saveDraft();
     $("#status").textContent = reportLabel();
     return { msg: `作成しました：${reportLabel()}`, next: "日報を表示", after: openView };
   }, true);
 };
 
-// 日報の表示・編集：Excel と同じ並びの紙面をアプリ内に表示する（列の定義は build_nippo.py と合わせる）
+// 日報の表示：Excel と同じ並びの紙面をアプリ内に表示する（表示だけで編集はしない。列の定義は build_nippo.py と合わせる）
 const AREAS = ["下田営業所", "南伊豆支店", "河津支店", "東伊豆支店", "伊東", "松崎支店", "西伊豆支店", "地区外"]; // COCONA から取れないときの予備
 const SUM_KEYS = ["main", "touyaku", "plate", "sonota", "uriage", "genkin"];
-const PARTS = ["main", "touyaku", "plate", "sonota"];
 // [キー, 見出し, 幅px, 書式] n=数値 c=中央 t=折り返し b=太字
 const VIEW_COLS = {
   seisou: [["area", "地区", 84, "c"], ["customer_no", "顧客番号", 64, "c"], ["name", "得意先", 124, "t"], ["address", "設置場所", 160, "t"],
@@ -553,7 +542,7 @@ const VIEW_COLS = {
     ["plate", "プレート", 54, "n"], ["sonota", "その他", 54, "n"], ["uriage", "売上額", 68, "nb"], ["genkin", "現金入金", 62, "n"],
     ["bikou", "備考", 170, "t"]],
 };
-let edit = null, viewDirty = false;
+let edit = null; // 表示中の日報のデータ
 const toNum = (v) => { const n = parseFloat(String(v ?? "").replace(/[,¥円\s]/g, "")); return isNaN(n) ? 0 : n; };
 const fmt = (n) => n ? n.toLocaleString("ja-JP") : "";
 const showVal = (key, v) => SUM_KEYS.includes(key) && v !== "" && !isNaN(Number(v)) ? fmt(Number(v)) : (v ?? "");
@@ -583,38 +572,15 @@ function refreshSums(kind) {
   });
   box.querySelector(".people").textContent = peopleLabel(rows, kind === "seisou" ? "記入者" : "点検者");
 }
-function makeCell(kind, row, tr, [key, , , f]) {
-  const td = el("td", f.includes("n") ? "n" : f.includes("c") ? "c" : ""); if (f.includes("b")) td.classList.add("b");
-  const inp = el(key === "area" ? "select" : f.includes("t") ? "textarea" : "input");
-  if (key === "area") ["", ...new Set([...areaList(), row.area || ""])].forEach((a, i) => { if (i === 0 || a) inp.add(new Option(a, a)); });
-  if (f.includes("t")) inp.rows = 2;
-  if (f.includes("n")) inp.inputMode = "decimal";
-  inp.value = showVal(key, row[key]); inp.dataset.key = key; inp.setAttribute("aria-label", key);
-  inp.oninput = () => {
-    row[key] = inp.value; viewDirty = true;
-    if (PARTS.includes(key)) { // 売上額は内訳の合計に自動更新
-      const t = PARTS.reduce((v, k) => v + toNum(row[k]), 0);
-      row.uriage = t || ""; tr.querySelector('[data-key="uriage"]').value = showVal("uriage", row.uriage);
-    }
-    refreshSums(kind);
-  };
-  if (key === "area") inp.onchange = () => renderView(); // 地区を変えたら小計の並びも作り直す
-  td.appendChild(inp);
+function makeCell(row, [key, , , f]) {
+  const td = el("td", f.includes("n") ? "n" : f.includes("c") ? "c" : "", String(showVal(key, row[key])));
+  if (f.includes("b")) td.classList.add("b");
   return td;
 }
 function renderSection(kind, title) {
   const cols = VIEW_COLS[kind], rows = edit[kind], box = el("section", "paper"); box.id = `view_${kind}`;
-  const addButton = () => {
-    const foot = el("div", "foot"), add = el("button", "add", "＋ 行を追加");
-    add.onclick = () => {
-      rows.push({ area: "", customer_no: "", name: "", address: "", tantou: "", persons: "", volume: "", paren: "", main: "", touyaku: "", plate: "", sonota: "", uriage: "", genkin: "", bikou: "" });
-      viewDirty = true; renderView();
-    };
-    foot.appendChild(add);
-    return foot;
-  };
   if (!rows.length) { // 0件のときは表を作らない
-    box.append(el("p", "zero", `${edit.date.replace(/-/g, "/")} の${kind === "seisou" ? "清掃" : "点検"}は０件です`), addButton());
+    box.append(el("p", "zero", `${edit.date.replace(/-/g, "/")} の${kind === "seisou" ? "清掃" : "点検"}は０件です`));
     return box;
   }
   box.appendChild(el("h3", "", title));
@@ -622,31 +588,22 @@ function renderSection(kind, title) {
   meta.append(el("span", "", `作業日：${wareki(edit.date)}`), el("span", "people"));
   box.appendChild(meta);
   const t = el("table"), cg = el("colgroup");
-  [...cols.map((c) => c[2]), 34].forEach((w) => { const c = el("col"); c.style.width = w + "px"; cg.appendChild(c); });
+  cols.forEach((c) => { const x = el("col"); x.style.width = c[2] + "px"; cg.appendChild(x); });
   t.appendChild(cg);
-  const hr = t.insertRow(); cols.forEach((c) => hr.appendChild(el("th", "", c[1]))); hr.appendChild(el("th"));
+  const hr = t.insertRow(); cols.forEach((c) => hr.appendChild(el("th", "", c[1])));
   const firstSum = cols.findIndex((c) => SUM_KEYS.includes(c[0]));
   const sumRow = (cls, label, area) => {
     const tr = t.insertRow(); tr.className = cls;
     const c = tr.insertCell(); c.colSpan = firstSum; c.textContent = label;
     cols.slice(firstSum).forEach(([key]) => { const x = tr.insertCell(); if (SUM_KEYS.includes(key)) x.dataset.sum = `${area}|${key}`; });
-    tr.insertCell();
   };
   areaOrder(rows).forEach((a) => {
     const list = rows.filter((r) => (r.area || "地区なし") === a);
-    list.forEach((row) => {
-      const tr = t.insertRow();
-      cols.forEach((c) => tr.appendChild(makeCell(kind, row, tr, c)));
-      const td = tr.insertCell(); td.className = "no";
-      const del = el("button", "del", "×"); del.setAttribute("aria-label", "行を削除");
-      del.onclick = async () => { if (await ask("この行を削除しますか？")) { rows.splice(rows.indexOf(row), 1); viewDirty = true; renderView(); } };
-      td.appendChild(del);
-    });
+    list.forEach((row) => { const tr = t.insertRow(); cols.forEach((c) => tr.appendChild(makeCell(row, c))); });
     sumRow("sub", `${a} 小計（${list.length}件）`, a);
   });
   sumRow("total", `合　計（${rows.length}件）`, "");
   box.appendChild(t);
-  box.appendChild(addButton());
   return box;
 }
 function renderView() {
@@ -656,43 +613,14 @@ function renderView() {
   b.scrollTop = top; b.scrollLeft = left;
 }
 function openView() {
-  edit = JSON.parse(JSON.stringify(report.data)); viewDirty = false;
+  edit = report.data;
   $("#viewTitle").textContent = `作業日報 ${wareki(edit.date)}`;
   renderView();
   $("#viewScreen").classList.remove("hidden");
   $("#viewBody").scrollTop = 0;
 }
 $("#viewBtn").onclick = openView;
-function commitEdit() {
-  if (viewDirty) { report.data = edit; report.edited = true; saveDraft(); }
-  $("#status").textContent = reportLabel() + (report.edited ? "　編集を保存しました" : "");
-  $("#viewScreen").classList.add("hidden");
-}
-// 反映の結果を文にする
-function reflectText(res) {
-  const lines = [];
-  if (res.reflected.length) lines.push(`反映しました（${res.reflected.length}件）`, ...res.reflected.map((x) => `・${x}`));
-  if (res.failed.length) lines.push("", `反映に失敗しました（${res.failed.length}件）`, ...res.failed.map((x) => `・${x.row}：${x.error}`));
-  if (res.skipped.length) lines.push("", "反映できなかった項目", ...res.skipped.flatMap((x) => [`・${x.row}`, ...x.items.map((t) => `　${t}`)]));
-  return lines.join("\n").trim() || "COCONAに反映する修正はありませんでした。";
-}
-$("#viewSave").onclick = async () => {
-  if (!viewDirty) return commitEdit();
-  const a = await ask("修正内容をCOCONAに反映して保存しますか？", "OK", false, "反映しないで保存");
-  if (a === false) return;
-  commitEdit();
-  if (a === "mid") return;
-  act("COCONAに反映", async () => {
-    const r = await runJob({ mode: "reflect", data: report.data }, "COCONAに反映中");
-    if (r.res.error) throw new Error(r.res.error);
-    report.data = r.data; saveDraft();
-    return { msg: `反映 ${r.res.reflected.length}件・失敗 ${r.res.failed.length}件`, next: "結果を見る", after: () => note(reflectText(r.res)) };
-  });
-};
-$("#viewCancel").onclick = async () => {
-  if (viewDirty && !(await ask("編集した内容を破棄しますか？"))) return;
-  $("#viewScreen").classList.add("hidden");
-};
+$("#viewClose").onclick = () => $("#viewScreen").classList.add("hidden");
 $("#mailBtn").onclick = () => {
   const to = mailTo();
   if (!to.length) return note("右上の歯車から送信先メールアドレスを登録してください");
@@ -801,7 +729,7 @@ $("#ledgerBtn").onclick = () => {
 // ── 終了：Chrome 内の日報データと送信データ・処理記録を全削除（他端末の処理中ジョブは残す）。トークン・送信先は残す ──
 $("#quitApp").onclick = async () => {
   if (busy) return;
-  report = null; saveDraft(); edit = null; viewDirty = false;
+  report = null; saveDraft(); edit = null;
   $("#viewBody").replaceChildren(); $("#viewScreen").classList.add("hidden");
   ledger = null; $("#ledgerBody").replaceChildren(); $("#ledgerScreen").classList.add("hidden"); $("#ledgerStatus").textContent = "";
   const b = $("#quitApp"); b.disabled = true; b.textContent = "削除中…";
