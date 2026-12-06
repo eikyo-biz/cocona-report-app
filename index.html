@@ -108,6 +108,9 @@
   .cal .sun { color: #d03030; } .cal .sat { color: #1d5fc4; }
   .cal button { padding: 0; height: 46px; border-width: 1px; border-color: transparent; font-size: 1.05rem; border-radius: 8px; }
   .cal button.today { border-color: var(--line-strong); }
+  .cal button.range { border: 2px solid #0b63c5; } /* 期間（開始日〜終了日の間）は青枠 */
+  .cal button.today-red { border: 2px solid #d03030; } /* 売掛台帳の期間：今日は赤枠 */
+  .cal button:disabled { color: var(--sub); background: var(--track); opacity: .45; cursor: not-allowed; } /* 選べない日はグレー */
   .cal button.sel { background: #0b63c5; border-color: #0b63c5; color: #fff; font-weight: 700; }
   #dateDlg .dlg-foot button { min-width: 120px; }
   button.date-ok { background: #0b63c5; border-color: #0b63c5; color: #fff; font-weight: 700; }
@@ -134,7 +137,7 @@
 </head>
 <body>
 <header><div class="in">
-  <h1>作業日報 <small>Ver 12/06-f</small></h1>
+  <h1>作業日報 <small>Ver 12/06-g</small></h1>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
     <button class="icon-btn" id="openSettings" aria-label="設定">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -200,6 +203,7 @@
       <input type="date" id="ledgerFrom" aria-label="開始日" readonly>
       <span>～</span>
       <input type="date" id="ledgerTo" aria-label="終了日" readonly>
+      <button id="ledgerClear" class="small" style="margin-left:20px">期間クリア</button>
     </div>
     <div class="row" style="margin-top:12px">
       <button id="ledgerBtn" class="primary">売掛台帳作成</button>
@@ -776,8 +780,12 @@ function renderCal() {
   for (let i = 0; i < first; i++) g.appendChild(el("div"));
   for (let d = 1; d <= days; d++) {
     const v = ymd(cal.y, cal.m, d), wd = (first + d - 1) % 7;
-    const b = el("button", (wd === 0 ? "sun" : wd === 6 ? "sat" : "") + (v === today ? " today" : "") + (v === cal.sel ? " sel" : ""), String(d));
-    b.onclick = () => { cal.sel = v; renderCal(); };
+    // 売掛台帳の期間：明日以降は選べない（グレー）・今日は赤枠。終了日を選ぶときは開始日と終了日を青の塗りつぶし、その間を青枠
+    const lg = calTarget !== "#workDate", from = calTarget === "#ledgerTo" ? $("#ledgerFrom").value : "";
+    const inRange = from && cal.sel && v > from && v < cal.sel, isEnd = v === cal.sel || (from && v === from);
+    const b = el("button", (wd === 0 ? "sun" : wd === 6 ? "sat" : "") + (inRange ? " range" : "") + (v === today ? (lg ? " today-red" : " today") : "") + (isEnd ? " sel" : ""), String(d));
+    if (lg && v > today) b.disabled = true;
+    else b.onclick = () => { cal.sel = v; renderCal(); };
     g.appendChild(b);
   }
 }
@@ -786,7 +794,15 @@ $("#calPrev").onclick = () => moveCal(-1);
 $("#calNext").onclick = () => moveCal(1);
 $("#calCancel").onclick = () => $("#dateDlg").close();
 let calTarget = "#workDate";
-$("#calOk").onclick = () => { if (cal.sel) $(calTarget).value = cal.sel; $("#dateDlg").close(); };
+// 売掛台帳：開始日を選ぶと終了日も同じ日にする（終了日は必要なら後の日に変える）。終了日は開始日より前にできない
+$("#calOk").onclick = () => {
+  if (!cal.sel) { $("#dateDlg").close(); return; }
+  if (calTarget === "#ledgerTo" && $("#ledgerFrom").value && cal.sel < $("#ledgerFrom").value) return note("終了日は開始日以降の日を選んでください");
+  $(calTarget).value = cal.sel;
+  if (calTarget === "#ledgerFrom") $("#ledgerTo").value = cal.sel;
+  $("#dateDlg").close();
+};
+$("#ledgerClear").onclick = () => { $("#ledgerFrom").value = ""; $("#ledgerTo").value = ""; };
 [["#workDate", "作業日を選ぶ"], ["#ledgerFrom", "開始日を選ぶ"], ["#ledgerTo", "終了日を選ぶ"]].forEach(([q, head]) => {
   $(q).addEventListener("mousedown", (e) => e.preventDefault());
   $(q).onclick = (e) => {
