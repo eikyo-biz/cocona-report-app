@@ -271,7 +271,7 @@ const SUM_KEYS = ["main", "touyaku", "plate", "sonota", "uriage", "genkin"];
 // [キー, 見出し, 幅px, 書式] n=数値 c=中央 t=折り返し b=太字
 const VIEW_COLS = {
   seisou: [["area", "地区", 84, "c"], ["customer_no", "顧客番号", 64, "c"], ["name", "得意先", 124, "t"], ["address", "設置場所", 160, "t"],
-    ["tantou", "担当", 54, "c"], ["persons", "人槽", 40, "n"], ["volume", "処理量(㎥)", 52, "n"], ["paren", "( )内記入値", 54, "n"],
+    ["tantou", "担当", 54, "c"], ["persons", "人槽", 40, "n"], ["volume", "処理量(㎥)", 52, "n"],
     ["main", "清掃", 66, "n"], ["touyaku", "投薬", 54, "n"], ["plate", "プレート", 54, "n"], ["sonota", "その他", 54, "n"],
     ["uriage", "売上額", 68, "nb"], ["genkin", "現金入金", 62, "n"], ["bikou", "備考", 170, "t"]],
   tenken: [["area", "地区", 84, "c"], ["customer_no", "顧客番号", 64, "c"], ["name", "得意先", 136, "t"], ["address", "設置場所", 200, "t"],
